@@ -35,8 +35,8 @@ test('parseRezept liest Kopf und Abschnitte', () => {
   assert.equal(r.quelle, 'Oma');
   assert.equal(r.bild, null);
   assert.deepEqual(r.zutaten, [
-    { menge: 200, bis: null, rest: 'g rote Linsen' },
-    { menge: null, bis: null, rest: 'Salz' },
+    { menge: 200, bis: null, rest: 'g rote Linsen', text: '200 g rote Linsen' },
+    { menge: null, bis: null, rest: 'Salz', text: 'Salz' },
   ]);
   assert.equal(r.schritte.length, 2);
   assert.match(r.schritte[0], /<strong>waschen<\/strong>/);
@@ -77,4 +77,29 @@ test('ohne portionen ist portionen null', () => {
 test('tags als Text werden zur Liste', () => {
   const r = parseRezept('---\ntitel: X\ntags: suppe\n---\n', 'x.md');
   assert.deepEqual(r.tags, ['suppe']);
+});
+
+test('Zutaten behalten Originaltext und Gruppen', () => {
+  const r = parseRezept('---\ntitel: X\n---\n## Zutaten\n\nFür den Teig:\n- 1/2 TL Salz\n\n### Für die Soße\n- ½ Bund Dill\n', 'x.md');
+  assert.deepEqual(r.zutaten, [
+    { gruppe: 'Für den Teig' },
+    { menge: 0.5, bis: null, rest: 'TL Salz', text: '1/2 TL Salz' },
+    { gruppe: 'Für die Soße' },
+    { menge: 0.5, bis: null, rest: 'Bund Dill', text: '½ Bund Dill' },
+  ]);
+});
+
+test('bild muss in bilder/ liegen', () => {
+  assert.throws(() => parseRezept('---\ntitel: X\nbild: rezepte/x.jpg\n---\n', 'x.md'), /x\.md: bild muss/);
+  assert.throws(() => parseRezept('---\ntitel: X\nbild: /bilder/x.jpg\n---\n', 'x.md'), /bild muss/);
+  assert.throws(() => parseRezept('---\ntitel: X\nbild: bilder/../x.jpg\n---\n', 'x.md'), /bild muss/);
+});
+
+test('leerer Slug bricht ab', () => {
+  assert.throws(() => parseRezept('---\ntitel: X\n---\n', '!!!.md'), /!!!\.md: .*Dateiname/);
+});
+
+test('portionen muss eine echte Zahl sein', () => {
+  assert.throws(() => parseRezept('---\ntitel: X\nportionen: true\n---\n', 'x.md'), /portionen/);
+  assert.throws(() => parseRezept('---\ntitel: X\nportionen: [4]\n---\n', 'x.md'), /portionen/);
 });

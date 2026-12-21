@@ -13,7 +13,7 @@ if (suche) {
     let treffer = 0;
     for (const li of eintraege) {
       const text = li.dataset.suche;
-      const tags = li.dataset.tags.split(' ');
+      const tags = li.dataset.tags.split('|');
       const passt = woerter.every((w) => text.includes(w)) && (!tag || tags.includes(tag));
       li.hidden = !passt;
       if (passt) treffer++;
@@ -44,6 +44,7 @@ if (anzeige && liste) {
   let portionen = basis;
   const mengen = [...liste.querySelectorAll('.zutat[data-menge]')].map((el) => ({
     el,
+    original: el.textContent,
     z: {
       menge: Number(el.dataset.menge),
       bis: el.dataset.bis ? Number(el.dataset.bis) : null,
@@ -54,7 +55,9 @@ if (anzeige && liste) {
   const setzen = (n) => {
     portionen = Math.max(1, n);
     anzeige.textContent = String(portionen);
-    for (const { el, z } of mengen) el.textContent = skaliere(z, portionen / basis);
+    for (const { el, z, original } of mengen) {
+      el.textContent = portionen === basis ? original : skaliere(z, portionen / basis);
+    }
   };
 
   document.getElementById('mehr').addEventListener('click', () => setzen(portionen + 1));

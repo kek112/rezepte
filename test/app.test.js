@@ -23,7 +23,7 @@ before(async () => {
   const dir = await mkdtemp(join(tmpdir(), 'rezepte-app-'));
   await mkdir(join(dir, 'rezepte'));
   await writeFile(join(dir, 'rezepte', 'linsen.md'),
-    '---\ntitel: Linsensuppe\nportionen: 4\ntags: [suppe]\n---\n## Zutaten\n- 200 g Linsen\n- 2-3 Möhren\n- Salz\n');
+    '---\ntitel: Linsensuppe\nportionen: 4\ntags: [suppe, schnell essen]\n---\n## Zutaten\nBasis:\n- 200 g Linsen\n- 2-3 Möhren\n- 1/2 TL Salz\n');
   await writeFile(join(dir, 'rezepte', 'kuchen.md'),
     '---\ntitel: Apfelkuchen\ntags: [backen]\n---\n## Zutaten\n- 3 Äpfel\n');
   await writeFile(join(dir, 'rezepte', 'brot.md'),
@@ -66,6 +66,9 @@ test('Suche und Tag-Filter auf der Übersicht', { skip: !chromium && 'playwright
   await page.click('button[data-tag="backen"]');
   assert.equal((await sichtbar(page)).length, 3);
   assert.equal(await page.getAttribute('button[data-tag="backen"]', 'aria-pressed'), 'false');
+  await page.click('button[data-tag="schnell essen"]');
+  assert.deepEqual(await sichtbar(page), ['Linsensuppe']);
+  await page.click('button[data-tag="schnell essen"]');
   await page.fill('#suche', 'gibtsnicht');
   assert.equal(await page.isVisible('#leer'), true);
   await page.close();
@@ -75,15 +78,17 @@ test('Portionsrechner und Abhaken', { skip: !chromium && 'playwright fehlt' }, a
   const page = await browser.newPage();
   await page.goto(basis + 'linsen/');
   const zutaten = () => page.$$eval('.zutat', (s) => s.map((x) => x.textContent));
-  assert.deepEqual(await zutaten(), ['200 g Linsen', '2–3 Möhren', 'Salz']);
+  assert.deepEqual(await zutaten(), ['200 g Linsen', '2-3 Möhren', '1/2 TL Salz']);
   await page.click('#mehr');
   assert.equal(await page.textContent('#portionen'), '5');
-  assert.deepEqual(await zutaten(), ['250 g Linsen', '2,5–3,75 Möhren', 'Salz']);
+  assert.deepEqual(await zutaten(), ['250 g Linsen', '2,5–3,75 Möhren', '0,63 TL Salz']);
+  await page.click('#weniger');
+  assert.deepEqual(await zutaten(), ['200 g Linsen', '2-3 Möhren', '1/2 TL Salz']);
   for (let i = 0; i < 10; i++) await page.click('#weniger');
   assert.equal(await page.textContent('#portionen'), '1');
-  assert.deepEqual(await zutaten(), ['50 g Linsen', '0,5–0,75 Möhren', 'Salz']);
-  await page.click('.zutaten li:first-child label');
-  assert.equal(await page.$eval('.zutaten li:first-child', (li) => li.classList.contains('erledigt')), true);
+  assert.deepEqual(await zutaten(), ['50 g Linsen', '0,5–0,75 Möhren', '0,13 TL Salz']);
+  await page.click('.zutaten li:nth-child(2) label');
+  assert.equal(await page.$eval('.zutaten li:nth-child(2)', (li) => li.classList.contains('erledigt')), true);
   await page.close();
 });
 

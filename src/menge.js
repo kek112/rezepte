@@ -2,11 +2,14 @@
 // Ohne Node-Importe: wird auch im Browser geladen.
 
 const BRUECHE = { '¼': 0.25, '½': 0.5, '¾': 0.75, '⅓': 1 / 3, '⅔': 2 / 3, '⅛': 0.125 };
-const ZAHL = String.raw`(?:\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[¼½¾⅓⅔⅛])?|[¼½¾⅓⅔⅛])`;
+const ZAHL = String.raw`(?:\d{1,3}(?:\.\d{3})+(?![\d,])|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:[.,]\d+)?(?:\s*[¼½¾⅓⅔⅛])?|[¼½¾⅓⅔⅛])`;
 const MUSTER = new RegExp(String.raw`^(${ZAHL})(?:\s*[-–]\s*(${ZAHL}))?\s*(.*)$`, 's');
 
 function zahlWert(text) {
   text = text.trim();
+  if (/^\d{1,3}(?:\.\d{3})+$/.test(text)) return Number(text.replace(/\./g, ''));
+  const gemischterBruch = text.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (gemischterBruch) return Number(gemischterBruch[1]) + Number(gemischterBruch[2]) / Number(gemischterBruch[3]);
   const bruch = text.match(/^(\d+)\/(\d+)$/);
   if (bruch) return Number(bruch[1]) / Number(bruch[2]);
   const gemischt = text.match(/^(\d+(?:[.,]\d+)?)?\s*([¼½¾⅓⅔⅛])?$/);

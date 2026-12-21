@@ -3,8 +3,8 @@ titel: Name des Rezepts
 portionen: 4            # optional, ganze Zahl – schaltet den Portionsrechner ein
 zeit: 45                # optional, Minuten gesamt
 tags: [hauptgericht, vegetarisch]
-bild: bilder/name.jpg   # optional, Datei muss in bilder/ liegen
-quelle: https://…       # optional, Link oder Text
+bild: bilder/name.jpg   # optional, Datei muss in bilder/ liegen – ohne Foto Zeile löschen
+quelle: Oma             # optional, Link (https://…) oder Text
 ---
 
 ## Zutaten

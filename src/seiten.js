@@ -1,5 +1,3 @@
-import { skaliere } from './menge.js';
-
 export function esc(text) {
   return String(text)
     .replace(/&/g, '&amp;')
@@ -45,8 +43,8 @@ export function renderIndex(rezepte) {
   const alleTags = [...new Set(rezepte.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const liste = sortiert(rezepte)
     .map((r) => {
-      const suche = [r.titel, ...r.tags, ...r.zutaten.map((z) => z.rest)].join(' ').toLowerCase();
-      return `<li data-tags="${esc(r.tags.join(' '))}" data-suche="${esc(suche)}">
+      const suche = [r.titel, ...r.tags, ...r.zutaten.map((z) => z.text ?? z.gruppe)].join(' ').toLowerCase();
+      return `<li data-tags="${esc(r.tags.join('|'))}" data-suche="${esc(suche)}">
 <a href="${esc(r.slug)}/"><span class="titel">${esc(r.titel)}</span>${meta(r)}</a>
 </li>`;
     })
@@ -76,10 +74,12 @@ function quelleHtml(q) {
 
 export function renderRezept(r) {
   const zutaten = r.zutaten
-    .map(
-      (z) => `<li><label><input type="checkbox"> <span class="zutat"${
+    .map((z) =>
+      z.gruppe !== undefined
+        ? `<li class="gruppe">${esc(z.gruppe)}</li>`
+        : `<li><label><input type="checkbox"> <span class="zutat"${
         z.menge !== null ? ` data-menge="${z.menge}"${z.bis !== null ? ` data-bis="${z.bis}"` : ''} data-rest="${esc(z.rest)}"` : ''
-      }>${esc(skaliere(z, 1))}</span></label></li>`
+      }>${esc(z.text)}</span></label></li>`
     )
     .join('\n');
   const rechner = r.portionen

@@ -28,3 +28,10 @@ test('formatZahl formatiert deutsch', () => {
   assert.equal(formatZahl(2), '2');
   assert.equal(formatZahl(1.5), '1,5');
 });
+
+test('Tausenderpunkt und gemischte Brüche', () => {
+  assert.deepEqual(parseMenge('1.000 g Mehl'), { menge: 1000, bis: null, rest: 'g Mehl' });
+  assert.deepEqual(parseMenge('1 1/2 Tassen Mehl'), { menge: 1.5, bis: null, rest: 'Tassen Mehl' });
+  assert.equal(skaliere(parseMenge('1 1/2 Tassen Mehl'), 2), '3 Tassen Mehl');
+  assert.deepEqual(parseMenge('1.5 l Wasser'), { menge: 1.5, bis: null, rest: 'l Wasser' });
+});

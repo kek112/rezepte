@@ -37,9 +37,27 @@ function listenpunkte(inhalt, muster) {
   return punkte;
 }
 
+// Zutaten: Listenpunkte werden Zutaten, andere Zeilen ("Für den Teig:", "### Soße") Gruppen-Überschriften.
+function zutatenListe(inhalt) {
+  const liste = [];
+  for (const zeile of inhalt.split('\n')) {
+    const punkt = zeile.match(/^\s*[-*]\s+(.*)$/);
+    if (punkt) {
+      const text = punkt[1].trim();
+      liste.push({ ...parseMenge(text), text });
+    } else if (/^\s{2,}\S/.test(zeile) && liste.length && !liste.at(-1).gruppe) {
+      const z = liste.at(-1);
+      Object.assign(z, parseMenge(`${z.text} ${zeile.trim()}`), { text: `${z.text} ${zeile.trim()}` });
+    } else if (zeile.trim()) {
+      liste.push({ gruppe: zeile.trim().replace(/^#+\s*/, '').replace(/:\s*$/, '') });
+    }
+  }
+  return liste;
+}
+
 function positiveZahl(wert, feld, dateiname, ganz) {
   if (wert === undefined || wert === null || wert === '') return null;
-  const n = Number(wert);
+  const n = typeof wert === 'number' ? wert : typeof wert === 'string' && wert.trim() !== '' ? Number(wert) : NaN;
   if (!Number.isFinite(n) || n <= 0 || (ganz && !Number.isInteger(n))) {
     throw new Error(`${dateiname}: ${feld} muss eine ${ganz ? 'ganze ' : ''}Zahl größer 0 sein, ist aber "${wert}"`);
   }
@@ -66,7 +84,7 @@ export function parseRezept(text, dateiname) {
   for (const a of abschnitte(inhalt)) {
     const name = a.titel.toLowerCase();
     if (name === 'zutaten') {
-      zutaten = listenpunkte(a.inhalt, /^\s*[-*]\s+(.*)$/).map(parseMenge);
+      zutaten = zutatenListe(a.inhalt);
     } else if (name === 'zubereitung') {
       schritte = listenpunkte(a.inhalt, /^\s*\d+[.)]\s+(.*)$/).map((s) => marked.parseInline(s));
     } else if (a.titel || a.inhalt) {
@@ -74,13 +92,24 @@ export function parseRezept(text, dateiname) {
     }
   }
 
+  const slug = slugify(dateiname);
+  if (!slug) throw new Error(`${dateiname}: Dateiname ergibt keine gültige Adresse, bitte Buchstaben oder Ziffern verwenden`);
+
+  let bild = null;
+  if (kopf.bild) {
+    bild = String(kopf.bild).trim();
+    if (!/^bilder\/[^/]/.test(bild) || bild.split('/').includes('..')) {
+      throw new Error(`${dateiname}: bild muss in bilder/ liegen, z. B. "bilder/foto.jpg" (ist "${bild}"); ohne Foto die Zeile löschen`);
+    }
+  }
+
   return {
-    slug: slugify(dateiname),
+    slug,
     titel,
     portionen: positiveZahl(kopf.portionen, 'portionen', dateiname, true),
     zeit: positiveZahl(kopf.zeit, 'zeit', dateiname, false),
     tags,
-    bild: kopf.bild ? String(kopf.bild) : null,
+    bild,
     quelle: kopf.quelle ? String(kopf.quelle) : null,
     zutaten,
     schritte,

@@ -71,6 +71,7 @@ a { color: var(--akzent); }
 .zutaten { list-style: none; padding: 0; margin: 0; }
 .zutaten label { display: flex; gap: .7rem; align-items: center; min-height: 44px; padding: .2rem 0; border-bottom: 1px solid var(--linie); cursor: pointer; }
 .zutaten input { width: 1.4rem; height: 1.4rem; accent-color: var(--akzent); flex: none; }
+.zutaten li.gruppe { font-weight: 600; margin-top: 1rem; padding: .3rem 0; color: var(--leise); }
 .zutaten li.erledigt .zutat { text-decoration: line-through; color: var(--leise); }
 .schritte { padding-left: 1.4rem; }
 .schritte li { margin-bottom: .9rem; padding-left: .3rem; }

@@ -9,7 +9,10 @@ import { build } from '../src/build.js';
 function rezept(extra = {}) {
   return {
     slug: 'x', titel: 'X', portionen: 4, zeit: 30, tags: [], bild: null, quelle: null,
-    zutaten: [{ menge: 200, bis: null, rest: 'g Linsen' }, { menge: null, bis: null, rest: 'Salz' }],
+    zutaten: [
+      { menge: 200, bis: null, rest: 'g Linsen', text: '200 g Linsen' },
+      { menge: null, bis: null, rest: 'Salz', text: 'Salz' },
+    ],
     schritte: ['Kochen.'], weiteres: '', ...extra,
   };
 }
@@ -21,7 +24,7 @@ test('renderIndex sortiert und setzt Filterdaten', () => {
   ]);
   assert.ok(html.indexOf('Äpfel im Schlafrock') < html.indexOf('Zwiebelkuchen'));
   assert.match(html, /<html lang="de">/);
-  assert.match(html, /data-tags="backen süß"/);
+  assert.match(html, /data-tags="backen\|süß"/);
   assert.match(html, /data-suche="[^"]*linsen/);
   assert.match(html, /href="apfel\/"/);
   assert.match(html, /id="suche"/);
@@ -98,4 +101,19 @@ test('build bricht bei fehlendem Bild ab', async () => {
 test('build ignoriert Nicht-Markdown-Dateien', async () => {
   const p = await projekt({ 'rezepte/x.md': '---\ntitel: X\n---\n', 'rezepte/.gitkeep': '' });
   await build(p);
+});
+
+test('renderRezept zeigt Originaltext und Gruppen', () => {
+  const html = renderRezept(rezept({ zutaten: [
+    { gruppe: 'Für den Teig' },
+    { menge: 0.5, bis: null, rest: 'TL Salz', text: '1/2 TL Salz' },
+  ] }));
+  assert.match(html, />1\/2 TL Salz</);
+  assert.match(html, /<li class="gruppe">Für den Teig<\/li>/);
+});
+
+test('Suchtext enthält keine Gruppenzeilen als undefined', () => {
+  const html = renderIndex([rezept({ zutaten: [{ gruppe: 'Teig' }, { menge: 1, bis: null, rest: 'Ei', text: '1 Ei' }] })]);
+  assert.doesNotMatch(html, /undefined/);
+  assert.match(html, /data-suche="[^"]*1 ei/);
 });
