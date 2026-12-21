@@ -1,0 +1,89 @@
+import matter from 'gray-matter';
+import { marked } from 'marked';
+import { parseMenge } from './menge.js';
+
+const UMLAUTE = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
+
+export function slugify(dateiname) {
+  return dateiname
+    .replace(/\.md$/i, '')
+    .toLowerCase()
+    .replace(/[äöüß]/g, (z) => UMLAUTE[z])
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+// Teilt den Text an "## "-Überschriften: [{ titel, inhalt }]; Text vor der ersten Überschrift hat titel ''.
+function abschnitte(text) {
+  const teile = [{ titel: '', zeilen: [] }];
+  for (const zeile of text.split(/\r?\n/)) {
+    const m = zeile.match(/^##\s+(.+?)\s*$/);
+    if (m) teile.push({ titel: m[1], zeilen: [] });
+    else teile.at(-1).zeilen.push(zeile);
+  }
+  return teile.map((t) => ({ titel: t.titel, inhalt: t.zeilen.join('\n').trim() }));
+}
+
+// Listenpunkte einer Liste sammeln; eingerückte Folgezeilen gehören zum vorigen Punkt.
+function listenpunkte(inhalt, muster) {
+  const punkte = [];
+  for (const zeile of inhalt.split('\n')) {
+    const m = zeile.match(muster);
+    if (m) punkte.push(m[1].trim());
+    else if (zeile.trim() && punkte.length) punkte[punkte.length - 1] += ' ' + zeile.trim();
+  }
+  return punkte;
+}
+
+function positiveZahl(wert, feld, dateiname, ganz) {
+  if (wert === undefined || wert === null || wert === '') return null;
+  const n = Number(wert);
+  if (!Number.isFinite(n) || n <= 0 || (ganz && !Number.isInteger(n))) {
+    throw new Error(`${dateiname}: ${feld} muss eine ${ganz ? 'ganze ' : ''}Zahl größer 0 sein, ist aber "${wert}"`);
+  }
+  return n;
+}
+
+export function parseRezept(text, dateiname) {
+  let kopf, inhalt;
+  try {
+    ({ data: kopf, content: inhalt } = matter(text, {}));
+  } catch (e) {
+    throw new Error(`${dateiname}: Kopfdaten sind kein gültiges YAML (${e.reason || e.message})`);
+  }
+  const titel = typeof kopf.titel === 'string' ? kopf.titel.trim() : kopf.titel != null ? String(kopf.titel) : '';
+  if (!titel) throw new Error(`${dateiname}: titel fehlt`);
+
+  let tags = kopf.tags ?? [];
+  if (!Array.isArray(tags)) tags = String(tags).split(',');
+  tags = tags.map((t) => String(t).trim().toLowerCase()).filter(Boolean);
+
+  let zutaten = [];
+  let schritte = [];
+  const rest = [];
+  for (const a of abschnitte(inhalt)) {
+    const name = a.titel.toLowerCase();
+    if (name === 'zutaten') {
+      zutaten = listenpunkte(a.inhalt, /^\s*[-*]\s+(.*)$/).map(parseMenge);
+    } else if (name === 'zubereitung') {
+      schritte = listenpunkte(a.inhalt, /^\s*\d+[.)]\s+(.*)$/).map((s) => marked.parseInline(s));
+    } else if (a.titel || a.inhalt) {
+      rest.push((a.titel ? `## ${a.titel}\n\n` : '') + a.inhalt);
+    }
+  }
+
+  return {
+    slug: slugify(dateiname),
+    titel,
+    portionen: positiveZahl(kopf.portionen, 'portionen', dateiname, true),
+    zeit: positiveZahl(kopf.zeit, 'zeit', dateiname, false),
+    tags,
+    bild: kopf.bild ? String(kopf.bild) : null,
+    quelle: kopf.quelle ? String(kopf.quelle) : null,
+    zutaten,
+    schritte,
+    weiteres: rest.length ? marked.parse(rest.join('\n\n')) : '',
+  };
+}
