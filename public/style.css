@@ -1,0 +1,77 @@
+:root {
+  --papier: #fbf8f3;
+  --tinte: #2b2622;
+  --leise: #6f665e;
+  --akzent: #b4532a;
+  --linie: #e4dcd1;
+  --karte: #ffffff;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papier: #1c1a18;
+    --tinte: #eee8e1;
+    --leise: #a89f96;
+    --akzent: #e88a5c;
+    --linie: #3a3532;
+    --karte: #262320;
+  }
+}
+
+* { box-sizing: border-box; }
+html { font-size: 18px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--papier);
+  color: var(--tinte);
+  font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+header, main { max-width: 40rem; margin: 0 auto; padding: 0 1rem; }
+header { padding-top: 1rem; }
+main { padding-bottom: 3rem; }
+h1 { font-family: Georgia, "Iowan Old Style", serif; font-size: 2rem; line-height: 1.2; margin: .5rem 0; }
+h2 { font-family: Georgia, "Iowan Old Style", serif; font-size: 1.35rem; margin: 2rem 0 .75rem; border-bottom: 1px solid var(--linie); padding-bottom: .25rem; }
+a { color: var(--akzent); }
+
+/* Übersicht */
+#suche {
+  width: 100%; min-height: 48px; padding: .6rem .9rem;
+  font: inherit; color: inherit; background: var(--karte);
+  border: 1px solid var(--linie); border-radius: 10px;
+}
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: .9rem 0; }
+.tags button {
+  min-height: 44px; padding: 0 1rem; font: inherit; font-size: .9rem;
+  color: var(--tinte); background: var(--karte);
+  border: 1px solid var(--linie); border-radius: 999px; cursor: pointer;
+}
+.tags button[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.liste { list-style: none; padding: 0; margin: 1rem 0; }
+.liste li a {
+  display: block; min-height: 44px; padding: .8rem 1rem; margin-bottom: .5rem;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: 10px;
+  color: inherit; text-decoration: none;
+}
+.liste .titel { font-weight: 600; }
+.liste .meta { margin: .15rem 0 0; }
+.leer { color: var(--leise); }
+[hidden] { display: none !important; }
+
+/* Rezept */
+.zurueck { display: inline-block; min-height: 44px; line-height: 44px; text-decoration: none; }
+.foto { width: 100%; max-height: 22rem; object-fit: cover; border-radius: 12px; display: block; margin-top: .5rem; }
+.meta { color: var(--leise); font-size: .9rem; margin: 0; }
+.tags-klein span { display: inline-block; font-size: .8rem; color: var(--leise); border: 1px solid var(--linie); border-radius: 999px; padding: 0 .6rem; }
+.rechner { display: flex; align-items: center; gap: .6rem; margin-bottom: .75rem; }
+.rechner button {
+  width: 44px; height: 44px; font: inherit; font-size: 1.4rem; line-height: 1;
+  color: var(--tinte); background: var(--karte); border: 1px solid var(--linie); border-radius: 50%; cursor: pointer;
+}
+.rechner output { font-weight: 700; font-size: 1.2rem; min-width: 1.5em; text-align: center; }
+.zutaten { list-style: none; padding: 0; margin: 0; }
+.zutaten label { display: flex; gap: .7rem; align-items: center; min-height: 44px; padding: .2rem 0; border-bottom: 1px solid var(--linie); cursor: pointer; }
+.zutaten input { width: 1.4rem; height: 1.4rem; accent-color: var(--akzent); flex: none; }
+.zutaten li.erledigt .zutat { text-decoration: line-through; color: var(--leise); }
+.schritte { padding-left: 1.4rem; }
+.schritte li { margin-bottom: .9rem; padding-left: .3rem; }
+.quelle { color: var(--leise); font-size: .9rem; margin-top: 2rem; }
