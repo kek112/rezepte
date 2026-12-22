@@ -35,9 +35,35 @@ export function formatZahl(n) {
   return String(gerundet).replace('.', ',');
 }
 
+const VIERTEL = ['', '¼', '½', '¾'];
+
+function aufSchritt(n, schritt) {
+  return Math.max(schritt, Math.round(n / schritt) * schritt);
+}
+
+function alsBruch(n) {
+  const ganz = Math.floor(n + 1e-9);
+  const rest = VIERTEL[Math.round((n - ganz) * 4)];
+  return (ganz ? String(ganz) : '') + rest;
+}
+
+// Rundet eine umgerechnete Menge so, wie man sie in der Küche abmisst.
+// Die Einheit steht am Anfang von rest ("g Mehl", "l Brühe", "TL Salz").
+export function kuechenZahl(n, rest = '') {
+  const einheit = (rest.match(/^([a-zA-Z]+)\b/) || [])[1]?.toLowerCase() ?? '';
+  if (['g', 'gr', 'gramm', 'ml'].includes(einheit)) {
+    const schritt = n < 10 ? 1 : n < 100 ? 5 : n < 1000 ? 10 : 50;
+    return formatZahl(aufSchritt(n, schritt));
+  }
+  if (['kg', 'l', 'liter'].includes(einheit)) return formatZahl(aufSchritt(n, 0.05));
+  if (n < 3) return alsBruch(aufSchritt(n, 0.25));
+  if (n < 10) return alsBruch(aufSchritt(n, 0.5));
+  return String(Math.round(n));
+}
+
 export function skaliere(z, faktor) {
   if (z.menge === null) return z.rest;
-  let zahl = formatZahl(z.menge * faktor);
-  if (z.bis !== null) zahl += '–' + formatZahl(z.bis * faktor);
+  let zahl = kuechenZahl(z.menge * faktor, z.rest);
+  if (z.bis !== null) zahl += '–' + kuechenZahl(z.bis * faktor, z.rest);
   return z.rest ? `${zahl} ${z.rest}` : zahl;
 }

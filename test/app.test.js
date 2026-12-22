@@ -81,12 +81,12 @@ test('Portionsrechner und Abhaken', { skip: !chromium && 'playwright fehlt' }, a
   assert.deepEqual(await zutaten(), ['200 g Linsen', '2-3 Möhren', '1/2 TL Salz']);
   await page.click('#mehr');
   assert.equal(await page.textContent('#portionen'), '5');
-  assert.deepEqual(await zutaten(), ['250 g Linsen', '2,5–3,75 Möhren', '0,63 TL Salz']);
+  assert.deepEqual(await zutaten(), ['250 g Linsen', '2½–4 Möhren', '¾ TL Salz']);
   await page.click('#weniger');
   assert.deepEqual(await zutaten(), ['200 g Linsen', '2-3 Möhren', '1/2 TL Salz']);
   for (let i = 0; i < 10; i++) await page.click('#weniger');
   assert.equal(await page.textContent('#portionen'), '1');
-  assert.deepEqual(await zutaten(), ['50 g Linsen', '0,5–0,75 Möhren', '0,13 TL Salz']);
+  assert.deepEqual(await zutaten(), ['50 g Linsen', '½–¾ Möhren', '¼ TL Salz']);
   await page.click('.zutaten li:nth-child(2) label');
   assert.equal(await page.$eval('.zutaten li:nth-child(2)', (li) => li.classList.contains('erledigt')), true);
   await page.close();
