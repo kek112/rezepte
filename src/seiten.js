@@ -99,6 +99,7 @@ ${r.bild ? `<img src="../${esc(r.bild)}" alt="${esc(r.titel)}" class="foto">` : 
 <h1>${esc(r.titel)}</h1>
 ${meta(r)}
 ${tags}
+${r.einleitung ? `<div class="einleitung">\n${r.einleitung}</div>` : ''}
 ${r.zutaten.length ? `<section>
 <h2>Zutaten</h2>
 ${rechner}

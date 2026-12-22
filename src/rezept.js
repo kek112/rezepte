@@ -81,13 +81,16 @@ export function parseRezept(text, dateiname) {
   let zutaten = [];
   let schritte = [];
   const rest = [];
+  let einleitung = '';
   for (const a of abschnitte(inhalt)) {
     const name = a.titel.toLowerCase();
     if (name === 'zutaten') {
       zutaten = zutatenListe(a.inhalt);
     } else if (name === 'zubereitung') {
       schritte = listenpunkte(a.inhalt, /^\s*\d+[.)]\s+(.*)$/).map((s) => marked.parseInline(s));
-    } else if (a.titel || a.inhalt) {
+    } else if (!a.titel) {
+      if (a.inhalt) einleitung = marked.parse(a.inhalt);
+    } else {
       rest.push((a.titel ? `## ${a.titel}\n\n` : '') + a.inhalt);
     }
   }
@@ -113,6 +116,7 @@ export function parseRezept(text, dateiname) {
     quelle: kopf.quelle ? String(kopf.quelle) : null,
     zutaten,
     schritte,
+    einleitung,
     weiteres: rest.length ? marked.parse(rest.join('\n\n')) : '',
   };
 }

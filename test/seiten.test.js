@@ -117,3 +117,10 @@ test('Suchtext enthält keine Gruppenzeilen als undefined', () => {
   assert.doesNotMatch(html, /undefined/);
   assert.match(html, /data-suche="[^"]*1 ei/);
 });
+
+test('Einleitung steht vor den Zutaten', () => {
+  const html = renderRezept(rezept({ einleitung: '<p>Kurz gesagt.</p>' }));
+  const pos = html.indexOf('Kurz gesagt');
+  assert.ok(pos >= 0, 'Einleitung fehlt');
+  assert.ok(pos < html.indexOf('<h2>Zutaten</h2>'));
+});

@@ -103,3 +103,10 @@ test('portionen muss eine echte Zahl sein', () => {
   assert.throws(() => parseRezept('---\ntitel: X\nportionen: true\n---\n', 'x.md'), /portionen/);
   assert.throws(() => parseRezept('---\ntitel: X\nportionen: [4]\n---\n', 'x.md'), /portionen/);
 });
+
+test('Text vor der ersten Überschrift ist die Einleitung', () => {
+  const r = parseRezept('---\ntitel: X\n---\nKurz *gesagt*.\n\n## Zutaten\n- Salz\n\n## Notizen\nN\n', 'x.md');
+  assert.match(r.einleitung, /<em>gesagt<\/em>/);
+  assert.doesNotMatch(r.weiteres, /gesagt/);
+  assert.match(r.weiteres, /Notizen/);
+});
