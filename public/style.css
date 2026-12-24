@@ -58,6 +58,12 @@ a { color: var(--akzent); }
 [hidden] { display: none !important; }
 
 /* Rezept */
+.kopfzeile { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+#wach {
+  min-height: 44px; padding: 0 .9rem; font: inherit; font-size: .9rem;
+  color: var(--tinte); background: var(--karte); border: 1px solid var(--linie); border-radius: 999px; cursor: pointer;
+}
+#wach[aria-pressed="true"] { background: var(--akzent); border-color: var(--akzent); color: #fff; }
 .zurueck { display: inline-block; min-height: 44px; line-height: 44px; text-decoration: none; }
 .foto { width: 100%; max-height: 22rem; object-fit: cover; border-radius: 12px; display: block; margin-top: .5rem; }
 .meta { color: var(--leise); font-size: .9rem; margin: 0; }

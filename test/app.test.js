@@ -102,3 +102,70 @@ test('Rezept ohne Portionen hat keinen Rechner und keinen Skriptfehler', { skip:
   assert.deepEqual(fehler, []);
   await page.close();
 });
+
+const FAKE_WAKELOCK = () => {
+  window.__locks = { angefordert: 0, freigegeben: 0 };
+  Object.defineProperty(navigator, 'wakeLock', {
+    value: {
+      request: async () => {
+        window.__locks.angefordert++;
+        const sentinel = new EventTarget();
+        sentinel.released = false;
+        window.__locks.letzte = sentinel;
+        sentinel.release = async () => {
+          sentinel.released = true;
+          window.__locks.freigegeben++;
+          sentinel.dispatchEvent(new Event('release'));
+        };
+        return sentinel;
+      },
+    },
+  });
+};
+
+test('Bildschirm-an-Knopf hält den Bildschirm wach', { skip: !chromium && 'playwright fehlt' }, async () => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(FAKE_WAKELOCK);
+  const page = await ctx.newPage();
+  await page.goto(basis + 'linsen/');
+  const knopf = page.locator('#wach');
+  assert.equal(await knopf.isVisible(), true);
+  assert.equal(await knopf.getAttribute('aria-pressed'), 'false');
+  await knopf.click();
+  await page.waitForFunction(() => window.__locks.angefordert === 1);
+  assert.equal(await knopf.getAttribute('aria-pressed'), 'true');
+
+  // Nach einem App-Wechsel (Browser gibt die Sperre frei) wird sie neu angefordert
+  await page.evaluate(async () => {
+    await window.__locks.letzte.release();
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForFunction(() => window.__locks.angefordert === 2);
+
+  // Wahl bleibt beim nächsten Rezept erhalten
+  await page.goto(basis + 'kuchen/');
+  await page.waitForFunction(() => window.__locks.angefordert === 1);
+  assert.equal(await page.locator('#wach').getAttribute('aria-pressed'), 'true');
+
+  await page.locator('#wach').click();
+  await page.waitForFunction(() => window.__locks.freigegeben === 1);
+  assert.equal(await page.evaluate(() => window.__locks.letzte.released), true);
+  assert.equal(await page.locator('#wach').getAttribute('aria-pressed'), 'false');
+  await page.goto(basis + 'linsen/');
+  assert.equal(await page.evaluate(() => window.__locks.angefordert), 0);
+  await ctx.close();
+});
+
+test('Ohne Wake-Lock-Unterstützung kein Knopf', { skip: !chromium && 'playwright fehlt' }, async () => {
+  const ctx = await browser.newContext();
+  await ctx.addInitScript(() => {
+    Object.defineProperty(Navigator.prototype, 'wakeLock', { get: () => undefined, configurable: true });
+    delete Navigator.prototype.wakeLock;
+  });
+  const page = await ctx.newPage();
+  await page.goto(basis + 'linsen/');
+  assert.equal(await page.locator('#wach').count(), 1);
+  assert.equal(await page.locator('#wach').isVisible(), false);
+  await ctx.close();
+});

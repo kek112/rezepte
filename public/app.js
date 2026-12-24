@@ -63,3 +63,44 @@ if (anzeige && liste) {
   document.getElementById('mehr').addEventListener('click', () => setzen(portionen + 1));
   document.getElementById('weniger').addEventListener('click', () => setzen(portionen - 1));
 }
+
+// Rezept: Bildschirm anlassen (Wake Lock). Die Wahl gilt auch für die nächsten Rezepte.
+const wach = document.getElementById('wach');
+if (wach && 'wakeLock' in navigator && navigator.wakeLock) {
+  const SCHLUESSEL = 'rezepte.bildschirmAn';
+  let sperre = null;
+  let gewollt = false;
+
+  const anzeigen = () => wach.setAttribute('aria-pressed', String(gewollt));
+
+  const anfordern = async () => {
+    if (!gewollt || sperre || document.visibilityState !== 'visible') return;
+    try {
+      sperre = await navigator.wakeLock.request('screen');
+      sperre.addEventListener('release', () => { sperre = null; });
+    } catch {
+      sperre = null; // z. B. Energiesparmodus: Knopf bleibt an, nächster Versuch beim Zurückkehren
+    }
+  };
+
+  const setzen = async (an) => {
+    gewollt = an;
+    anzeigen();
+    try { localStorage.setItem(SCHLUESSEL, an ? '1' : '0'); } catch {}
+    if (an) await anfordern();
+    else if (sperre) await sperre.release();
+  };
+
+  wach.hidden = false;
+  wach.addEventListener('click', () => setzen(!gewollt));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      sperre = sperre && !sperre.released ? sperre : null;
+      anfordern();
+    }
+  });
+
+  let gespeichert = false;
+  try { gespeichert = localStorage.getItem(SCHLUESSEL) === '1'; } catch {}
+  if (gespeichert) setzen(true);
+}

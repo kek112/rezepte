@@ -93,7 +93,8 @@ export function renderRezept(r) {
   return seite({
     titel: r.titel,
     wurzel: '../',
-    inhalt: `<header><a class="zurueck" href="../">← Alle Rezepte</a></header>
+    inhalt: `<header class="kopfzeile"><a class="zurueck" href="../">← Alle Rezepte</a>
+<button type="button" id="wach" aria-pressed="false" hidden title="Bildschirm bleibt an, solange das Rezept offen ist">☀︎ Bildschirm an</button></header>
 <main class="rezept">
 ${r.bild ? `<img src="../${esc(r.bild)}" alt="${esc(r.titel)}" class="foto">` : ''}
 <h1>${esc(r.titel)}</h1>
