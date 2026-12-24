@@ -5,6 +5,13 @@ import { slugify, RESERVIERT } from './slug.js';
 
 export { slugify };
 
+// Keine Skript-Links aus Rezepttexten (javascript:, data:, vbscript:)
+marked.use({
+  walkTokens(t) {
+    if ((t.type === 'link' || t.type === 'image') && /^\s*(javascript|data|vbscript):/i.test(t.href)) t.href = '#';
+  },
+});
+
 // Teilt den Text an "## "-Überschriften: [{ titel, inhalt }]; Text vor der ersten Überschrift hat titel ''.
 function abschnitte(text) {
   const teile = [{ titel: '', zeilen: [] }];

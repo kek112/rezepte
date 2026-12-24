@@ -14,7 +14,7 @@ export function zutatenText(text = '') {
 export function schritteText(text = '') {
   return String(text)
     .split(/\r?\n/)
-    .map((z) => z.trim().replace(/^\d+[.)]\s*/, '').trim())
+    .map((z) => z.trim().replace(/^(\d+[.)]|[-*•])\s*/, '').trim())
     .filter(Boolean);
 }
 
@@ -23,6 +23,15 @@ export function tagsText(text = '') {
     .split(',')
     .map((t) => t.trim().toLowerCase())
     .filter(Boolean);
+}
+
+// Freitext darf keine Abschnitte anlegen: Überschriften werden kleiner, Trennlinien bleiben Linien.
+function entschaerfen(text) {
+  return String(text)
+    .trim()
+    .split(/\r?\n/)
+    .map((z) => z.replace(/^\s{0,3}#{1,2}(\s|$)/, '### ').replace(/^\s{0,3}(-{2,}|={2,})\s*$/, '***'))
+    .join('\n');
 }
 
 export function pruefe(d) {
@@ -34,7 +43,7 @@ export function pruefe(d) {
   if (!leer(d.portionen) && !/^\s*[1-9]\d*\s*$/.test(String(d.portionen))) {
     fehler.push('Portionen muss eine ganze Zahl ab 1 sein');
   }
-  if (!leer(d.zeit) && !(Number(String(d.zeit).replace(',', '.')) > 0)) {
+  if (!leer(d.zeit) && !(/^\s*\d+([.,]\d+)?\s*$/.test(String(d.zeit)) && Number(String(d.zeit).replace(',', '.')) > 0)) {
     fehler.push('Zeit muss eine Zahl in Minuten sein');
   }
   return fehler;
@@ -51,7 +60,7 @@ export function rezeptMarkdown(d, bild) {
   if (!leer(d.quelle)) kopf.push(`quelle: ${JSON.stringify(String(d.quelle).trim())}`);
 
   const teile = [`---\n${kopf.join('\n')}\n---`];
-  if (!leer(d.einleitung)) teile.push(String(d.einleitung).trim());
+  if (!leer(d.einleitung)) teile.push(entschaerfen(d.einleitung));
   const zutaten = zutatenText(d.zutaten);
   if (zutaten.length) {
     const zeilen = [];
@@ -65,6 +74,6 @@ export function rezeptMarkdown(d, bild) {
   }
   const schritte = schritteText(d.zubereitung);
   if (schritte.length) teile.push(`## Zubereitung\n\n${schritte.map((s, i) => `${i + 1}. ${s}`).join('\n')}`);
-  if (!leer(d.notizen)) teile.push(`## Notizen\n\n${String(d.notizen).trim()}`);
+  if (!leer(d.notizen)) teile.push(`## Notizen\n\n${entschaerfen(d.notizen)}`);
   return teile.join('\n\n') + '\n';
 }

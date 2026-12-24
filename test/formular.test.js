@@ -63,3 +63,42 @@ test('slugify aus formular.js und rezept.js sind dieselbe', async () => {
   assert.equal(s2('Omas Kuchen: "der Beste" #1'), slugify('Omas Kuchen: "der Beste" #1'));
   assert.equal(s2('Omas Kuchen'), 'omas-kuchen');
 });
+
+test('Review: unendliche oder hexadezimale Zeit wird abgelehnt', () => {
+  assert.deepEqual(pruefe({ titel: 'X', zeit: '1e400' }), ['Zeit muss eine Zahl in Minuten sein']);
+  assert.deepEqual(pruefe({ titel: 'X', zeit: '0x10' }), ['Zeit muss eine Zahl in Minuten sein']);
+  assert.deepEqual(pruefe({ titel: 'X', zeit: '7,5' }), []);
+});
+
+test('Review: Überschriften in Einleitung/Notizen ersetzen keine Abschnitte', () => {
+  const md = rezeptMarkdown({
+    titel: 'X',
+    einleitung: 'Hallo\n## Zutaten\n- 1 kg Zucker\nText\n---',
+    zutaten: '200 g Mehl',
+    zubereitung: 'Backen.',
+    notizen: '## Zubereitung\n1. ups\n## Zutaten\n- 5 kg Salz',
+  });
+  const r = parseRezept(md, 'x.md');
+  assert.deepEqual(r.zutaten.map((z) => z.text), ['200 g Mehl']);
+  assert.deepEqual(r.schritte, ['Backen.']);
+  assert.match(r.weiteres, /5 kg Salz/);
+  assert.match(r.einleitung, /1 kg Zucker/);
+  assert.doesNotMatch(r.einleitung, /<h2>/);
+});
+
+test('Review: Schritte verlieren Aufzählungszeichen', () => {
+  assert.deepEqual(schritteText('- A\n* B\n• C'), ['A', 'B', 'C']);
+});
+
+test('Review: lange Titel ergeben höchstens 80 Zeichen Adresse', async () => {
+  const { slugify: s } = await import('../src/slug.js');
+  const slug = s('Sehr '.repeat(100) + 'langer Titel');
+  assert.ok(slug.length <= 80, `Länge ${slug.length}`);
+  assert.doesNotMatch(slug, /-$/);
+});
+
+test('Review: javascript-Links im Rezepttext werden entfernt', () => {
+  const r = parseRezept('---\ntitel: X\n---\n## Zubereitung\n1. [klick](javascript:alert(1)) und [ok](https://example.org)\n', 'x.md');
+  assert.doesNotMatch(r.schritte[0], /javascript:/);
+  assert.match(r.schritte[0], /href="https:\/\/example\.org"/);
+});

@@ -143,7 +143,7 @@ export function renderFormular() {
 <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Neuen fine-grained Token anlegen</a></li>
 <li>Repository access: <b>Only select repositories</b> → <b>kek112/rezepte</b></li>
 <li>Permissions → Repository → <b>Contents: Read and write</b></li>
-<li>Ablaufdatum nach Wunsch, dann <b>Generate token</b> und hier einfügen.</li>
+<li>Ablaufdatum: am besten <b>90 Tage</b>, dann <b>Generate token</b> und hier einfügen.</li>
 </ol>
 </details>
 <label for="schluessel">GitHub-Schlüssel</label>

@@ -7,6 +7,13 @@ Bei jedem Push auf `main` baut GitHub Actions die Seite neu (etwa eine Minute).
 
 ## Neues Rezept
 
+**Über die Website:** https://kek112.github.io/rezepte/neu/ (Link „+ Neues Rezept“ auf der Übersicht).
+Beim ersten Mal fragt die Seite nach einem GitHub-Schlüssel (fine-grained Token,
+nur dieses Repo, „Contents: Read and write“); er bleibt nur im Browser dieses Geräts.
+Entwürfe werden automatisch gespeichert.
+
+**Von Hand:**
+
 1. `VORLAGE.md` nach `rezepte/<name>.md` kopieren und ausfüllen.
 2. Optional ein Foto nach `bilder/` legen und im Kopf als `bild: bilder/<datei>.jpg` eintragen.
 3. Committen und pushen.

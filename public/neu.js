@@ -128,8 +128,19 @@ formular.addEventListener('input', (ev) => {
 
 // ---------- Foto ----------
 
+const FOTO_FEHLER = 'Foto konnte nicht gelesen werden. Bitte ein JPEG- oder PNG-Foto wählen (am iPhone: Kamera → Formate → „Maximale Kompatibilität“).';
+
 async function fotoAlsJpeg(datei) {
+  try {
+    return await fotoUmwandeln(datei);
+  } catch {
+    throw new ApiFehler(0, FOTO_FEHLER);
+  }
+}
+
+async function fotoUmwandeln(datei) {
   let bild;
+  let url = null;
   if ('createImageBitmap' in window) {
     bild = await createImageBitmap(datei, { imageOrientation: 'from-image' });
   } else {
@@ -137,7 +148,7 @@ async function fotoAlsJpeg(datei) {
       const img = new Image();
       img.onload = () => ok(img);
       img.onerror = fehl;
-      img.src = URL.createObjectURL(datei);
+      img.src = url = URL.createObjectURL(datei);
     });
   }
   const faktor = Math.min(1, MAX_KANTE / Math.max(bild.width, bild.height));
@@ -148,13 +159,17 @@ async function fotoAlsJpeg(datei) {
   ctx.fillStyle = '#fff';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(bild, 0, 0, canvas.width, canvas.height);
+  bild.close?.();
+  if (url) URL.revokeObjectURL(url);
   const blob = await new Promise((ok) => canvas.toBlob(ok, 'image/jpeg', 0.82));
+  if (!blob) throw new Error('toBlob');
   return new Uint8Array(await blob.arrayBuffer());
 }
 
 $('f-foto').addEventListener('change', () => {
   const datei = $('f-foto').files[0];
   const img = $('foto-vorschau');
+  if (img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
   if (datei) { img.src = URL.createObjectURL(datei); img.hidden = false; }
   else img.hidden = true;
 });

@@ -199,3 +199,14 @@ test('Ohne Schreibrecht verständliche Meldung', { skip }, async () => {
   await page.waitForSelector('#meldung.fehler:has-text("Schreibrecht")');
   await ctx.close();
 });
+
+test('Review: nicht lesbares Foto gibt verständliche Meldung', { skip }, async () => {
+  const { ctx, page, anfragen } = await seiteMitApi();
+  await page.fill('#f-titel', 'Foto kaputt');
+  await page.setInputFiles('#f-foto', { name: 'IMG_1.HEIC', mimeType: 'image/heic', buffer: Buffer.from('kein bild') });
+  await page.click('#speichern');
+  await page.waitForSelector('#meldung.fehler:has-text("Foto")');
+  assert.match(await page.textContent('#meldung'), /JPEG/);
+  assert.equal(anfragen.filter((a) => a.methode === 'PUT').length, 0);
+  await ctx.close();
+});
