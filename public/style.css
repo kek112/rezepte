@@ -82,3 +82,34 @@ a { color: var(--akzent); }
 .schritte { padding-left: 1.4rem; }
 .schritte li { margin-bottom: .9rem; padding-left: .3rem; }
 .quelle { color: var(--leise); font-size: .9rem; margin-top: 2rem; }
+
+/* Übersicht: Link zum Formular */
+.neu-link { min-height: 44px; display: inline-flex; align-items: center; text-decoration: none; font-weight: 600; }
+
+/* Formular */
+.formularseite label { display: block; font-weight: 600; margin: 1.1rem 0 .3rem; }
+.formularseite small { display: block; color: var(--leise); font-size: .8rem; margin: -.2rem 0 .3rem; }
+.formularseite input:not([type="file"]), .formularseite textarea {
+  width: 100%; min-height: 48px; padding: .6rem .8rem; font: inherit; color: inherit;
+  background: var(--karte); border: 1px solid var(--linie); border-radius: 10px;
+}
+.formularseite textarea { resize: vertical; line-height: 1.45; }
+.formularseite input[type="file"] { font: inherit; min-height: 44px; }
+.zwei { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+button.haupt {
+  display: block; width: 100%; min-height: 52px; margin-top: 1.2rem; font: inherit; font-weight: 700;
+  color: #fff; background: var(--akzent); border: 0; border-radius: 12px; cursor: pointer;
+}
+button.haupt:disabled { opacity: .6; cursor: wait; }
+button.link { background: none; border: 0; padding: .6rem 0; font: inherit; font-size: .85rem; color: var(--leise); text-decoration: underline; cursor: pointer; min-height: 44px; }
+.leise { text-align: center; }
+#foto-vorschau { width: 100%; max-height: 14rem; object-fit: cover; border-radius: 10px; margin-top: .6rem; }
+.vorschau-bereich { margin-top: 1.5rem; padding: 0 1rem 1rem; background: var(--karte); border: 1px dashed var(--linie); border-radius: 12px; }
+.vorschau-bereich h2 { font-size: 1.05rem; border: 0; margin-bottom: .2rem; }
+#vorschau h3 { margin: .8rem 0 .2rem; font-size: 1.15rem; }
+#vorschau .gruppe { font-weight: 600; color: var(--leise); list-style: none; margin-left: -1.2rem; margin-top: .5rem; }
+.meldung { margin: 1rem 0 0; }
+.meldung:empty { display: none; }
+.meldung.fehler { color: #b3261e; }
+.meldung.erfolg { color: #1f7a3a; font-weight: 600; }
+@media (prefers-color-scheme: dark) { .meldung.fehler { color: #ff8a80; } .meldung.erfolg { color: #7ddc95; } }

@@ -6,15 +6,15 @@ export function esc(text) {
     .replace(/"/g, '&quot;');
 }
 
-function seite({ titel, wurzel, inhalt }) {
+function seite({ titel, wurzel, inhalt, skript = null, noindex = false }) {
   return `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(titel)}</title>
+${noindex ? '<meta name="robots" content="noindex">\n' : ''}<title>${esc(titel)}</title>
 <link rel="stylesheet" href="${wurzel}style.css">
-<script type="module" src="${wurzel}app.js"></script>
+<script type="module" src="${wurzel}app.js"></script>${skript ? `\n<script type="module" src="${skript}"></script>` : ''}
 </head>
 <body>
 ${inhalt}
@@ -55,7 +55,7 @@ export function renderIndex(rezepte) {
   return seite({
     titel: 'Rezepte',
     wurzel: '',
-    inhalt: `<header><h1>Rezepte</h1></header>
+    inhalt: `<header class="kopfzeile"><h1>Rezepte</h1><a class="neu-link" href="neu/">+ Neues Rezept</a></header>
 <main>
 <input id="suche" type="search" placeholder="Suchen (Titel, Zutat …)" aria-label="Rezepte durchsuchen" autocomplete="off">
 ${tagKnoepfe ? `<div class="tags">\n${tagKnoepfe}\n</div>` : ''}
@@ -116,6 +116,67 @@ ${r.schritte.map((s) => `<li>${s}</li>`).join('\n')}
 </section>` : ''}
 ${r.weiteres ? `<section class="weiteres">\n${r.weiteres}</section>` : ''}
 ${r.quelle ? `<p class="quelle">Quelle: ${quelleHtml(r.quelle)}</p>` : ''}
+</main>`,
+  });
+}
+
+const feld = (id, label, attrs = '', hinweis = '') =>
+  `<label for="f-${id}">${label}</label>${hinweis ? `<small>${hinweis}</small>` : ''}<input id="f-${id}" name="${id}" ${attrs}>`;
+const textfeld = (id, label, zeilen, hinweis = '', platzhalter = '') =>
+  `<label for="f-${id}">${label}</label>${hinweis ? `<small>${hinweis}</small>` : ''}<textarea id="f-${id}" name="${id}" rows="${zeilen}" placeholder="${esc(platzhalter)}"></textarea>`;
+
+export function renderFormular() {
+  return seite({
+    titel: 'Neues Rezept',
+    wurzel: '../',
+    skript: '../neu.js',
+    noindex: true,
+    inhalt: `<header><a class="zurueck" href="../">← Alle Rezepte</a></header>
+<main class="formularseite">
+<h1>Neues Rezept</h1>
+
+<section id="schluessel-bereich" hidden>
+<p>Zum Speichern braucht die Seite einmalig deinen GitHub-Schlüssel. Er bleibt nur auf diesem Gerät.</p>
+<details>
+<summary>Schlüssel erstellen</summary>
+<ol>
+<li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Neuen fine-grained Token anlegen</a></li>
+<li>Repository access: <b>Only select repositories</b> → <b>kek112/rezepte</b></li>
+<li>Permissions → Repository → <b>Contents: Read and write</b></li>
+<li>Ablaufdatum nach Wunsch, dann <b>Generate token</b> und hier einfügen.</li>
+</ol>
+</details>
+<label for="schluessel">GitHub-Schlüssel</label>
+<input id="schluessel" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+<button type="button" id="schluessel-speichern" class="haupt">Schlüssel speichern</button>
+<p id="schluessel-meldung" class="meldung" aria-live="polite"></p>
+</section>
+
+<form id="formular" hidden novalidate>
+${feld('titel', 'Titel *', 'required autocomplete="off"')}
+<div class="zwei">
+<div>${feld('portionen', 'Portionen', 'inputmode="numeric" autocomplete="off"')}</div>
+<div>${feld('zeit', 'Zeit (Minuten)', 'inputmode="numeric" autocomplete="off"')}</div>
+</div>
+${feld('tags', 'Tags', 'autocomplete="off" placeholder="hauptgericht, vegan"', 'mit Komma trennen')}
+${textfeld('einleitung', 'Einleitung', 2)}
+${textfeld('zutaten', 'Zutaten', 8, 'eine pro Zeile · Zeile mit „:“ am Ende wird Überschrift', 'Teig:\n200 g Mehl\n1/2 TL Salz')}
+${textfeld('zubereitung', 'Zubereitung', 8, 'ein Schritt pro Zeile', 'Mehl und Salz mischen.\nTeig 10 Minuten kneten.')}
+${textfeld('notizen', 'Notizen', 3)}
+${feld('quelle', 'Quelle', 'autocomplete="off" placeholder="Link oder Name"')}
+<label for="f-foto">Foto</label>
+<input id="f-foto" name="foto" type="file" accept="image/*">
+<img id="foto-vorschau" alt="" hidden>
+
+<section class="vorschau-bereich">
+<h2>Vorschau</h2>
+<div id="vorschau"><p class="leer">Noch nichts eingetragen.</p></div>
+</section>
+
+<p id="meldung" class="meldung" aria-live="polite"></p>
+<button type="submit" id="speichern" class="haupt">Rezept speichern</button>
+<p class="leise"><button type="button" id="schluessel-entfernen" class="link">Schlüssel von diesem Gerät entfernen</button></p>
+</form>
 </main>`,
   });
 }

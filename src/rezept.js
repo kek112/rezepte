@@ -1,19 +1,9 @@
 import matter from 'gray-matter';
 import { marked } from 'marked';
 import { parseMenge } from './menge.js';
+import { slugify, RESERVIERT } from './slug.js';
 
-const UMLAUTE = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
-
-export function slugify(dateiname) {
-  return dateiname
-    .replace(/\.md$/i, '')
-    .toLowerCase()
-    .replace(/[äöüß]/g, (z) => UMLAUTE[z])
-    .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-}
+export { slugify };
 
 // Teilt den Text an "## "-Überschriften: [{ titel, inhalt }]; Text vor der ersten Überschrift hat titel ''.
 function abschnitte(text) {
@@ -97,6 +87,7 @@ export function parseRezept(text, dateiname) {
 
   const slug = slugify(dateiname);
   if (!slug) throw new Error(`${dateiname}: Dateiname ergibt keine gültige Adresse, bitte Buchstaben oder Ziffern verwenden`);
+  if (RESERVIERT.includes(slug)) throw new Error(`${dateiname}: Adresse "${slug}/" ist für die Seite reserviert, bitte Datei umbenennen`);
 
   let bild = null;
   if (kopf.bild) {

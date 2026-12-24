@@ -124,3 +124,19 @@ test('Einleitung steht vor den Zutaten', () => {
   assert.ok(pos >= 0, 'Einleitung fehlt');
   assert.ok(pos < html.indexOf('<h2>Zutaten</h2>'));
 });
+
+test('build reserviert die Adresse neu/ für das Formular', async () => {
+  const p = await projekt({ 'rezepte/neu.md': '---\ntitel: Neu\n---\n' });
+  await assert.rejects(build(p), /neu\.md: .*reserviert/);
+});
+
+test('build erzeugt die Formularseite und verlinkt sie', async () => {
+  const p = await projekt({ 'rezepte/x.md': '---\ntitel: X\n---\n' });
+  await build(p);
+  const neu = await readFile(join(p.ziel, 'neu', 'index.html'), 'utf8');
+  assert.match(neu, /<form id="formular"/);
+  assert.match(neu, /name="robots" content="noindex"/);
+  assert.match(await readFile(join(p.ziel, 'index.html'), 'utf8'), /href="neu\/"/);
+  await access(join(p.ziel, 'formular.js'));
+  await access(join(p.ziel, 'slug.js'));
+});

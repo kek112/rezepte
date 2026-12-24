@@ -2,7 +2,7 @@ import { readdir, readFile, writeFile, mkdir, rm, cp, access } from 'node:fs/pro
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseRezept } from './rezept.js';
-import { renderIndex, renderRezept } from './seiten.js';
+import { renderIndex, renderRezept, renderFormular } from './seiten.js';
 
 const HIER = dirname(fileURLToPath(import.meta.url));
 const WURZEL = resolve(HIER, '..');
@@ -51,8 +51,10 @@ export async function build({
     await mkdir(join(ziel, r.slug));
     await writeFile(join(ziel, r.slug, 'index.html'), renderRezept(r));
   }
+  await mkdir(join(ziel, 'neu'));
+  await writeFile(join(ziel, 'neu', 'index.html'), renderFormular());
   await cp(join(WURZEL, 'public'), ziel, { recursive: true });
-  await cp(join(HIER, 'menge.js'), join(ziel, 'menge.js'));
+  for (const modul of ['menge.js', 'slug.js', 'formular.js']) await cp(join(HIER, modul), join(ziel, modul));
   if (await existiert(bilder)) await cp(bilder, join(ziel, 'bilder'), { recursive: true });
   await writeFile(join(ziel, '.nojekyll'), '');
   return rezepte;
