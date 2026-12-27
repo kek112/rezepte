@@ -26,6 +26,10 @@ before(async () => {
     '---\ntitel: Linsensuppe\nportionen: 4\ntags: [suppe, schnell essen]\n---\n## Zutaten\nBasis:\n- 200 g Linsen\n- 2-3 Möhren\n- 1/2 TL Salz\n');
   await writeFile(join(dir, 'rezepte', 'kuchen.md'),
     '---\ntitel: Apfelkuchen\ntags: [backen]\n---\n## Zutaten\n- 3 Äpfel\n');
+  await writeFile(join(dir, 'rezepte', 'seitan.md'),
+    '---\ntitel: Seitan\nportionen: 4\n---\n## Zutaten\n- 200 g Pulver\n- 2 TL Räucherpaprika\n- 3 EL Sojasauce\n\n' +
+    '## Varianten\n\nJe 200 g Pulver.\n\n### Gyros\n- Dazu: 2 TL Oregano\n\n### Hähnchen-Art\n- Weglassen: Räucherpaprika\n' +
+    '- Statt Sojasauce: 1 EL Sojasauce\n- Dazu: 1 TL Salz\n- Anders garen: dämpfen\n');
   await writeFile(join(dir, 'rezepte', 'brot.md'),
     '---\ntitel: Linsenbrot\ntags: [backen]\n---\n## Zutaten\n- 100 g Linsenmehl\n');
   const ziel = join(dir, 'dist');
@@ -64,7 +68,7 @@ test('Suche und Tag-Filter auf der Übersicht', { skip: !chromium && 'playwright
   await page.fill('#suche', '');
   assert.deepEqual(await sichtbar(page), ['Apfelkuchen', 'Linsenbrot']);
   await page.click('button[data-tag="backen"]');
-  assert.equal((await sichtbar(page)).length, 3);
+  assert.equal((await sichtbar(page)).length, 4);
   assert.equal(await page.getAttribute('button[data-tag="backen"]', 'aria-pressed'), 'false');
   await page.click('button[data-tag="schnell essen"]');
   assert.deepEqual(await sichtbar(page), ['Linsensuppe']);
@@ -168,4 +172,47 @@ test('Ohne Wake-Lock-Unterstützung kein Knopf', { skip: !chromium && 'playwrigh
   assert.equal(await page.locator('#wach').count(), 1);
   assert.equal(await page.locator('#wach').isVisible(), false);
   await ctx.close();
+});
+
+test('Varianten-Auswahl passt die Zutatenliste an', { skip: !chromium && 'playwright fehlt' }, async () => {
+  const page = await browser.newPage();
+  await page.goto(basis + 'seitan/');
+  const sichtbareZutaten = () => page.$$eval('.zutaten li', (lis) => lis
+    .filter((li) => !li.hidden)
+    .map((li) => {
+      const spans = [...li.querySelectorAll('.zutat')].filter((s) => !s.hidden);
+      const text = spans.length ? spans.map((s) => s.textContent).join('') : li.textContent;
+      return (li.classList.contains('weg') ? '~' : li.classList.contains('neu') ? '+' : '') + text;
+    }));
+  assert.deepEqual(await sichtbareZutaten(), ['200 g Pulver', '2 TL Räucherpaprika', '3 EL Sojasauce']);
+  assert.equal(await page.isVisible('.varianten-einleitung'), true);
+
+  await page.click('button[data-variante="haehnchen-art"]');
+  assert.deepEqual(await sichtbareZutaten(), ['200 g Pulver', '~2 TL Räucherpaprika', '1 EL Sojasauce', 'Dazu für Hähnchen-Art', '+1 TL Salz']);
+  assert.equal(await page.getAttribute('button[data-variante="haehnchen-art"]', 'aria-pressed'), 'true');
+  assert.equal(await page.getAttribute('button[data-variante=""]', 'aria-pressed'), 'false');
+  assert.equal(await page.isVisible('.varianten-hinweis[data-nur="haehnchen-art"]'), true);
+  assert.match(page.url(), /#variante=haehnchen-art$/);
+
+  // Portionsrechner rechnet auch die Variante um
+  for (let i = 0; i < 4; i++) await page.click('#mehr');
+  assert.deepEqual(await sichtbareZutaten(), ['400 g Pulver', '~4 TL Räucherpaprika', '2 EL Sojasauce', 'Dazu für Hähnchen-Art', '+2 TL Salz']);
+
+  await page.click('button[data-variante="gyros"]');
+  assert.deepEqual(await sichtbareZutaten(), ['400 g Pulver', '4 TL Räucherpaprika', '6 EL Sojasauce', 'Dazu für Gyros', '+4 TL Oregano']);
+  assert.equal(await page.isVisible('.varianten-hinweis[data-nur="haehnchen-art"]'), false);
+
+  // Neuladen behält die Variante, Grundrezept stellt alles zurück
+  await page.goto(basis + 'seitan/#variante=haehnchen-art');
+  await page.reload();
+  assert.deepEqual(await sichtbareZutaten(), ['200 g Pulver', '~2 TL Räucherpaprika', '1 EL Sojasauce', 'Dazu für Hähnchen-Art', '+1 TL Salz']);
+  await page.click('button[data-variante=""]');
+  assert.deepEqual(await sichtbareZutaten(), ['200 g Pulver', '2 TL Räucherpaprika', '3 EL Sojasauce']);
+  assert.doesNotMatch(page.url(), /variante=/);
+
+  // Unbekannte Variante in der Adresse → Grundrezept
+  await page.goto(basis + 'seitan/#variante=gibtsnicht');
+  await page.reload();
+  assert.equal(await page.getAttribute('button[data-variante=""]', 'aria-pressed'), 'true');
+  await page.close();
 });

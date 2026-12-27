@@ -1,5 +1,6 @@
 // Formulardaten → Rezeptdatei. Ohne Node-Importe: wird auch im Browser geladen.
 import { slugify, RESERVIERT } from './slug.js';
+import { variantenText, loeseVarianten, variantenMarkdown } from './varianten.js';
 
 const leer = (v) => v === undefined || v === null || String(v).trim() === '';
 
@@ -46,6 +47,14 @@ export function pruefe(d) {
   if (!leer(d.zeit) && !(/^\s*\d+([.,]\d+)?\s*$/.test(String(d.zeit)) && Number(String(d.zeit).replace(',', '.')) > 0)) {
     fehler.push('Zeit muss eine Zahl in Minuten sein');
   }
+  if (!leer(d.varianten)) {
+    const texte = zutatenText(d.zutaten).map((z) => (z.gruppe !== undefined ? null : z.zutat));
+    try {
+      loeseVarianten(variantenText(variantenMarkdown(d.varianten)).varianten, texte);
+    } catch (e) {
+      fehler.push(e.message);
+    }
+  }
   return fehler;
 }
 
@@ -74,6 +83,7 @@ export function rezeptMarkdown(d, bild) {
   }
   const schritte = schritteText(d.zubereitung);
   if (schritte.length) teile.push(`## Zubereitung\n\n${schritte.map((s, i) => `${i + 1}. ${s}`).join('\n')}`);
+  if (!leer(d.varianten)) teile.push(`## Varianten\n\n${variantenMarkdown(d.varianten)}`);
   if (!leer(d.notizen)) teile.push(`## Notizen\n\n${entschaerfen(d.notizen)}`);
   return teile.join('\n\n') + '\n';
 }

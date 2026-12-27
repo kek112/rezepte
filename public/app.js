@@ -104,3 +104,26 @@ if (wach && 'wakeLock' in navigator && navigator.wakeLock) {
   try { gespeichert = localStorage.getItem(SCHLUESSEL) === '1'; } catch {}
   if (gespeichert) setzen(true);
 }
+
+// Rezept: Varianten-Auswahl. Gewählte Variante steht in der Adresse (#variante=…).
+const wahl = document.querySelector('.varianten-wahl');
+if (wahl) {
+  const knoepfe = [...wahl.querySelectorAll('button[data-variante]')];
+  const bekannt = new Set(knoepfe.map((k) => k.dataset.variante));
+  const enthaelt = (wert, slug) => Boolean(slug) && (wert || '').split(' ').includes(slug);
+
+  const zeigen = (slug) => {
+    if (!bekannt.has(slug)) slug = '';
+    for (const k of knoepfe) k.setAttribute('aria-pressed', String(k.dataset.variante === slug));
+    for (const el of document.querySelectorAll('[data-nur]')) el.hidden = el.dataset.nur !== slug;
+    for (const el of document.querySelectorAll('[data-ausser]')) el.hidden = enthaelt(el.dataset.ausser, slug);
+    for (const li of document.querySelectorAll('[data-weg]')) li.classList.toggle('weg', enthaelt(li.dataset.weg, slug));
+    const adresse = location.pathname + location.search + (slug ? `#variante=${slug}` : '');
+    history.replaceState(null, '', adresse);
+  };
+
+  const ausAdresse = () => (location.hash.match(/^#variante=([a-z0-9-]+)$/) || [])[1] || '';
+  for (const k of knoepfe) k.addEventListener('click', () => zeigen(k.dataset.variante));
+  window.addEventListener('hashchange', () => zeigen(ausAdresse()));
+  zeigen(ausAdresse());
+}

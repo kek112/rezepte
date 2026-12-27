@@ -102,3 +102,24 @@ test('Review: javascript-Links im Rezepttext werden entfernt', () => {
   assert.doesNotMatch(r.schritte[0], /javascript:/);
   assert.match(r.schritte[0], /href="https:\/\/example\.org"/);
 });
+
+test('Varianten aus dem Formular ergeben gültige Varianten', () => {
+  const d = {
+    titel: 'Seitan',
+    zutaten: '250 g Seitanpulver\n2 TL Räucherpaprika\n3 EL Sojasauce',
+    varianten: 'Jeweils auf 250 g Pulver.\nGyros:\nDazu: 2 TL Oregano\n\nHähnchen-Art:\n- Weglassen: Räucherpaprika\nStatt Sojasauce: 1 EL Sojasauce\nAnders garen: dämpfen',
+  };
+  assert.deepEqual(pruefe(d), []);
+  const r = parseRezept(rezeptMarkdown(d, null), 'seitan.md');
+  assert.deepEqual(r.varianten.map((v) => v.name), ['Gyros', 'Hähnchen-Art']);
+  assert.deepEqual(r.varianten[0].dazu.map((z) => z.text), ['2 TL Oregano']);
+  assert.equal(r.varianten[1].weg.length, 1);
+  assert.equal(r.varianten[1].statt[0].zutat.text, '1 EL Sojasauce');
+  assert.match(r.varianten[1].hinweise[0], /dämpfen/);
+  assert.match(r.variantenEinleitung, /250 g Pulver/);
+});
+
+test('pruefe meldet Varianten, die zu keiner Zutat passen', () => {
+  const fehler = pruefe({ titel: 'X', zutaten: '1 TL Senf', varianten: 'Rind:\nWeglassen: Tomatenmark' });
+  assert.deepEqual(fehler, ['Variante „Rind“: „Tomatenmark“ passt zu keiner Zutat']);
+});

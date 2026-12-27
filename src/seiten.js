@@ -43,7 +43,10 @@ export function renderIndex(rezepte) {
   const alleTags = [...new Set(rezepte.flatMap((r) => r.tags))].sort((a, b) => a.localeCompare(b, 'de'));
   const liste = sortiert(rezepte)
     .map((r) => {
-      const suche = [r.titel, ...r.tags, ...r.zutaten.map((z) => z.text ?? z.gruppe)].join(' ').toLowerCase();
+      const suche = [
+        r.titel, ...r.tags, ...r.zutaten.map((z) => z.text ?? z.gruppe),
+        ...(r.varianten ?? []).flatMap((v) => [v.name, ...v.dazu.map((z) => z.text)]),
+      ].join(' ').toLowerCase();
       return `<li data-tags="${esc(r.tags.join('|'))}" data-suche="${esc(suche)}">
 <a href="${esc(r.slug)}/"><span class="titel">${esc(r.titel)}</span>${meta(r)}</a>
 </li>`;
@@ -72,16 +75,43 @@ function quelleHtml(q) {
   return esc(q);
 }
 
-export function renderRezept(r) {
-  const zutaten = r.zutaten
-    .map((z) =>
-      z.gruppe !== undefined
-        ? `<li class="gruppe">${esc(z.gruppe)}</li>`
-        : `<li><label><input type="checkbox"> <span class="zutat"${
-        z.menge !== null ? ` data-menge="${z.menge}"${z.bis !== null ? ` data-bis="${z.bis}"` : ''} data-rest="${esc(z.rest)}"` : ''
-      }>${esc(z.text)}</span></label></li>`
-    )
+const mengenDaten = (z) =>
+  z.menge !== null ? ` data-menge="${z.menge}"${z.bis !== null ? ` data-bis="${z.bis}"` : ''} data-rest="${esc(z.rest)}"` : '';
+
+function variantenWahl(r) {
+  const knoepfe = [{ slug: '', name: 'Grundrezept' }, ...r.varianten]
+    .map((v) => `<button type="button" data-variante="${esc(v.slug)}" aria-pressed="${v.slug === ''}">${esc(v.name)}</button>`)
     .join('\n');
+  const hinweise = r.varianten
+    .filter((v) => v.hinweise.length)
+    .map((v) => `<div class="varianten-hinweis" data-nur="${esc(v.slug)}" hidden>\n<ul>${v.hinweise.map((h) => `<li>${h}</li>`).join('')}</ul>\n</div>`)
+    .join('\n');
+  return `<div class="varianten-wahl" role="group" aria-label="Variante">
+${knoepfe}
+</div>
+${r.variantenEinleitung ? `<p class="varianten-einleitung">${r.variantenEinleitung}</p>` : ''}
+${hinweise}`;
+}
+
+export function renderRezept(r) {
+  const varianten = r.varianten ?? [];
+  const zutatenLi = r.zutaten.map((z, i) => {
+    if (z.gruppe !== undefined) return `<li class="gruppe">${esc(z.gruppe)}</li>`;
+    const weg = varianten.filter((v) => v.weg.includes(i)).map((v) => v.slug);
+    const statt = varianten.flatMap((v) => v.statt.filter((s) => s.index === i).map((s) => ({ slug: v.slug, zutat: s.zutat })));
+    const ausser = statt.length ? ` data-ausser="${esc(statt.map((s) => s.slug).join(' '))}"` : '';
+    const alternativen = statt
+      .map((s) => `<span class="zutat geaendert" data-nur="${esc(s.slug)}" hidden${mengenDaten(s.zutat)}>${esc(s.zutat.text)}</span>`)
+      .join('');
+    return `<li${weg.length ? ` data-weg="${esc(weg.join(' '))}"` : ''}><label><input type="checkbox"> <span class="zutat"${ausser}${mengenDaten(z)}>${esc(z.text)}</span>${alternativen}</label></li>`;
+  });
+  for (const v of varianten.filter((v) => v.dazu.length)) {
+    zutatenLi.push(`<li class="gruppe" data-nur="${esc(v.slug)}" hidden>Dazu für ${esc(v.name)}</li>`);
+    for (const z of v.dazu) {
+      zutatenLi.push(`<li class="neu" data-nur="${esc(v.slug)}" hidden><label><input type="checkbox"> <span class="zutat"${mengenDaten(z)}>${esc(z.text)}</span></label></li>`);
+    }
+  }
+  const zutaten = zutatenLi.join('\n');
   const rechner = r.portionen
     ? `<div class="rechner">
 <button type="button" id="weniger" aria-label="Weniger Portionen">−</button>
@@ -103,6 +133,7 @@ ${tags}
 ${r.einleitung ? `<div class="einleitung">\n${r.einleitung}</div>` : ''}
 ${r.zutaten.length ? `<section>
 <h2>Zutaten</h2>
+${varianten.length ? variantenWahl(r) : ''}
 ${rechner}
 <ul class="zutaten"${r.portionen ? ` data-basis="${r.portionen}"` : ''}>
 ${zutaten}
@@ -162,6 +193,7 @@ ${feld('tags', 'Tags', 'autocomplete="off" placeholder="hauptgericht, vegan"', '
 ${textfeld('einleitung', 'Einleitung', 2)}
 ${textfeld('zutaten', 'Zutaten', 8, 'eine pro Zeile · Zeile mit „:“ am Ende wird Überschrift', 'Teig:\n200 g Mehl\n1/2 TL Salz')}
 ${textfeld('zubereitung', 'Zubereitung', 8, 'ein Schritt pro Zeile', 'Mehl und Salz mischen.\nTeig 10 Minuten kneten.')}
+${textfeld('varianten', 'Varianten', 6, 'Name mit „:“ am Ende, darunter Zeilen mit „Dazu:“, „Weglassen:“ oder „Statt Zutat:“', 'Gyros:\nDazu: 2 TL Oregano\nHähnchen-Art:\nWeglassen: Räucherpaprika\nStatt Sojasauce: 1 EL Sojasauce')}
 ${textfeld('notizen', 'Notizen', 3)}
 ${feld('quelle', 'Quelle', 'autocomplete="off" placeholder="Link oder Name"')}
 <label for="f-foto">Foto</label>

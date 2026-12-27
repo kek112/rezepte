@@ -2,6 +2,13 @@ import matter from 'gray-matter';
 import { marked } from 'marked';
 import { parseMenge } from './menge.js';
 import { slugify, RESERVIERT } from './slug.js';
+import { variantenText, loeseVarianten } from './varianten.js';
+
+// Hinweis "Anders garen: Text" → Label fett, Rest als Markdown
+function hinweisHtml(text) {
+  const m = text.match(/^([^:*\[\]]{1,40}):\s+(.+)$/);
+  return m ? `<strong>${m[1].trim()}:</strong> ${marked.parseInline(m[2])}` : marked.parseInline(text);
+}
 
 export { slugify };
 
@@ -79,12 +86,15 @@ export function parseRezept(text, dateiname) {
   let schritte = [];
   const rest = [];
   let einleitung = '';
+  let variantenRoh = null;
   for (const a of abschnitte(inhalt)) {
     const name = a.titel.toLowerCase();
     if (name === 'zutaten') {
       zutaten = zutatenListe(a.inhalt);
     } else if (name === 'zubereitung') {
       schritte = listenpunkte(a.inhalt, /^\s*\d+[.)]\s+(.*)$/).map((s) => marked.parseInline(s));
+    } else if (name === 'varianten') {
+      variantenRoh = variantenText(a.inhalt);
     } else if (!a.titel) {
       if (a.inhalt) einleitung = marked.parse(a.inhalt);
     } else {
@@ -104,9 +114,28 @@ export function parseRezept(text, dateiname) {
     }
   }
 
+  let varianten = [];
+  let variantenEinleitung = '';
+  if (variantenRoh) {
+    try {
+      varianten = loeseVarianten(variantenRoh.varianten, zutaten.map((z) => (z.gruppe !== undefined ? null : z.text)));
+    } catch (e) {
+      throw new Error(`${dateiname}: ${e.message}`);
+    }
+    varianten = varianten.map((v) => ({
+      ...v,
+      dazu: v.dazu.map((t) => ({ ...parseMenge(t), text: t })),
+      statt: v.statt.map(({ index, text }) => ({ index, zutat: { ...parseMenge(text), text } })),
+      hinweise: v.hinweise.map(hinweisHtml),
+    }));
+    if (variantenRoh.einleitung) variantenEinleitung = marked.parseInline(variantenRoh.einleitung);
+  }
+
   return {
     slug,
     titel,
+    varianten,
+    variantenEinleitung,
     portionen: positiveZahl(kopf.portionen, 'portionen', dateiname, true),
     zeit: positiveZahl(kopf.zeit, 'zeit', dateiname, false),
     tags,

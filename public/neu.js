@@ -6,7 +6,7 @@ const BRANCH = 'main';
 const API = `https://api.github.com/repos/${REPO}`;
 const TOKEN = 'rezepte.token';
 const ENTWURF = 'rezepte.entwurf';
-const FELDER = ['titel', 'portionen', 'zeit', 'tags', 'einleitung', 'zutaten', 'zubereitung', 'notizen', 'quelle'];
+const FELDER = ['titel', 'portionen', 'zeit', 'tags', 'einleitung', 'zutaten', 'zubereitung', 'varianten', 'notizen', 'quelle'];
 const MAX_KANTE = 1600;
 
 const $ = (id) => document.getElementById(id);

@@ -5,7 +5,7 @@ zeit: 70
 tags: [grundrezept, vegan, proteinreich, vorrat]
 ---
 
-Ergibt etwa 600 g fertigen, herzhaften Seitan. Das Wichtigste sind Flüssigkeit und Würze, denn pur schmeckt Seitan fast nach nichts. Auf 250 g Pulver kommen rund 280–300 ml Flüssigkeit, Sojasauce eingerechnet. Abwandlungen für Gyros, Hähnchen-Art, Rind-Art, Thüringer Art und Aufschnitt stehen unter **Varianten**.
+Ergibt etwa 600 g fertigen, herzhaften Seitan. Das Wichtigste sind Flüssigkeit und Würze, denn pur schmeckt Seitan fast nach nichts. Auf 250 g Pulver kommen rund 280–300 ml Flüssigkeit, Sojasauce eingerechnet. Abwandlungen für Gyros, Hähnchen-Art, Rind-Art, Thüringer Art und Aufschnitt lassen sich über den Zutaten auswählen.
 
 ## Zutaten
 
@@ -39,32 +39,46 @@ Zum Garen:
 
 ## Varianten
 
-Jeweils auf 250 g Pulver, zusätzlich zum Grundrezept oder als Ersatz, wie angegeben.
+Mengen jeweils auf 250 g Pulver.
 
 ### Gyros / Döner
 
-- **Dazu:** 2 TL Oregano, 1 TL Kreuzkümmel, 1 TL Thymian, 1 Prise Zimt
+- Dazu: 2 TL Oregano
+- Dazu: 1 TL Kreuzkümmel
+- Dazu: 1 TL Thymian
+- Dazu: 1 Prise Zimt
 
 ### Hähnchen-Art
 
-- **Weglassen:** Räucherpaprika und Tomatenmark
-- **Ändern:** nur 1 EL Sojasauce statt 3 EL
-- **Dazu:** 1 TL Salz, 1 TL Geflügelgewürz (rein pflanzlich), 2 EL Wasser extra
+- Weglassen: Räucherpaprika
+- Weglassen: Tomatenmark
+- Statt Sojasauce: 1 EL Sojasauce
+- Dazu: 1 TL Salz
+- Dazu: 1 TL Geflügelgewürz (rein pflanzlich)
+- Dazu: 2 EL Wasser (zusätzlich)
 
 ### Rind-Art (Gulasch, Rouladen)
 
-- **Dazu:** 1 EL dunkle Misopaste, 1 TL gemahlene getrocknete Pilze
-- **Ersetzen:** 50 ml Wasser durch Rotwein
+- Statt Wasser: 180 ml kaltes Wasser
+- Dazu: 50 ml Rotwein
+- Dazu: 1 EL dunkle Misopaste
+- Dazu: 1 TL gemahlene getrocknete Pilze
 
 ### Thüringer Art (Rostbrätel)
 
-- **Dazu:** 1 TL Majoran, ½ TL Kümmel, 1 EL Senf extra
-- **Ersetzen:** 100 ml Wasser durch Bier
+- Statt Wasser: 130 ml kaltes Wasser
+- Dazu: 100 ml Bier
+- Dazu: 1 TL Majoran
+- Dazu: ½ TL Kümmel
+- Dazu: 1 EL Senf (zusätzlich)
 
 ### Aufschnitt
 
-- **Dazu:** 1 TL Rauchsalz, ½ TL Muskat, ½ TL Koriander
-- **Anders garen:** Den Teig als Rolle fest in Backpapier und Alufolie wickeln und 60 Minuten dämpfen statt in Brühe garen.
+- Weglassen: Gemüsebrühe
+- Dazu: 1 TL Rauchsalz
+- Dazu: ½ TL Muskat
+- Dazu: ½ TL Koriander
+- Anders garen: Den Teig als Rolle fest in Backpapier und Alufolie wickeln und 60 Minuten dämpfen statt in Brühe garen.
 
 ## Konsistenz anpassen
 

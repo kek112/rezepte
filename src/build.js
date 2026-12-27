@@ -54,7 +54,7 @@ export async function build({
   await mkdir(join(ziel, 'neu'));
   await writeFile(join(ziel, 'neu', 'index.html'), renderFormular());
   await cp(join(WURZEL, 'public'), ziel, { recursive: true });
-  for (const modul of ['menge.js', 'slug.js', 'formular.js']) await cp(join(HIER, modul), join(ziel, modul));
+  for (const modul of ['menge.js', 'slug.js', 'formular.js', 'varianten.js']) await cp(join(HIER, modul), join(ziel, modul));
   if (await existiert(bilder)) await cp(bilder, join(ziel, 'bilder'), { recursive: true });
   await writeFile(join(ziel, '.nojekyll'), '');
   return rezepte;
